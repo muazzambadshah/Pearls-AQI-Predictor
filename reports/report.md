@@ -2,7 +2,7 @@
 
 **City:** Lahore (31.5497, 74.3436)
 **Forecast horizon:** 3 days, hourly resolution (72 steps)
-**Generated:** 2026-12-13 16:56 UTC
+**Generated:** 2026-12-14 18:22 UTC
 **Production model:** `blend_top4`
 
 ---
@@ -13,14 +13,14 @@ An end-to-end system that forecasts the US Air Quality Index for Lahore
 up to 3 days ahead, retrains itself daily, and serves
 results through a REST API and an interactive dashboard.
 
-The headline result: backtest RMSE of **28.30 AQI points**
-with **R² = 0.616**, which is a **29.0% reduction in RMSE against a persistence forecast**. Accuracy is
+The headline result: backtest RMSE of **28.29 AQI points**
+with **R² = 0.616**, which is a **28.9% reduction in RMSE against a persistence forecast**. Accuracy is
 reported per lead time rather than as a single average, because a 1-hour forecast
 and a 72-hour forecast are different problems and averaging them together
 flatters the harder one.
 
-The model is trained on **34,625 hours** of real observations
-(1443 days, 2023-01-01 to 2026-12-13) pulled from
+The model is trained on **34,650 hours** of real observations
+(1444 days, 2023-01-01 to 2026-12-14) pulled from
 Open-Meteo's reanalysis archive — not synthetic data, and not the ~90 days a
 forecast endpoint alone would provide.
 
@@ -31,8 +31,8 @@ forecast endpoint alone would provide.
 | Property | Value |
 |---|---|
 | Source | Open-Meteo archive + air-quality API (free, no key) |
-| Rows | 34,625 hourly observations |
-| Span | 2023-01-01 00:00 → 2026-12-13 16:00 (1443 days) |
+| Rows | 34,650 hourly observations |
+| Span | 2023-01-01 00:00 → 2026-12-14 17:00 (1444 days) |
 | Missing hours | 0 |
 | Variables | 20 (weather, six pollutants, US AQI) |
 | Mean AQI | 153.3 |
@@ -40,7 +40,7 @@ forecast endpoint alone would provide.
 | Std. dev. | 47.2 |
 | Range | 56 – 542 |
 | 95th percentile | 238 |
-| Hours ≥ 150 (Unhealthy) | 19,227 (55.5%) |
+| Hours ≥ 150 (Unhealthy) | 19,252 (55.6%) |
 
 **Time spent in each EPA category**
 
@@ -49,7 +49,7 @@ forecast endpoint alone would provide.
 | Moderate | 12.5% |
 | Unhealthy for Sensitive Groups | 32.0% |
 | Unhealthy | 42.5% |
-| Very Unhealthy | 12.3% |
+| Very Unhealthy | 12.2% |
 | Hazardous | 0.8% |
 
 ### Two data decisions worth recording
@@ -75,8 +75,8 @@ Augmented Dickey-Fuller, on the most recent year:
 
 | Series | ADF statistic | p-value | Stationary at 5%? |
 |---|---|---|---|
-| AQI level | -5.15 | 0.0000 | yes |
-| First difference | -19.36 | 0.0000 | yes |
+| AQI level | -5.02 | 0.0000 | yes |
+| First difference | -19.34 | 0.0000 | yes |
 
 Both series reject the unit-root null, so the level is already stationary over
 this window and there is nothing for differencing to fix. That is a useful
@@ -203,21 +203,21 @@ Mean across walk-forward folds; `±` is the standard deviation across folds, whi
 
 | model | rmse | rmse_std | mae | r2 | skill_vs_persistence | category_accuracy | n_folds |
 |---|---|---|---|---|---|---|---|
-| blend_top4 | 28.30 | 6.10 | 18.82 | 0.616 | 0.290 | 0.662 | 4 |
-| blend_top2 | 28.35 | 6.03 | 18.88 | 0.615 | 0.288 | 0.661 | 4 |
+| blend_top4 | 28.29 | 6.10 | 18.82 | 0.616 | 0.289 | 0.663 | 4 |
+| blend_top2 | 28.35 | 6.04 | 18.87 | 0.615 | 0.288 | 0.662 | 4 |
 | blend_top3 | 28.41 | 5.88 | 18.97 | 0.615 | 0.286 | 0.659 | 4 |
-| lightgbm | 29.31 | 5.91 | 19.58 | 0.593 | 0.262 | 0.652 | 4 |
-| lightgbm_anchored | 29.36 | 7.12 | 19.10 | 0.583 | 0.266 | 0.665 | 4 |
-| hist_gradient_boosting | 29.45 | 5.95 | 19.68 | 0.591 | 0.259 | 0.648 | 4 |
-| hist_gradient_boosting_anchored | 29.45 | 7.35 | 19.18 | 0.579 | 0.264 | 0.665 | 4 |
+| lightgbm | 29.31 | 5.91 | 19.58 | 0.593 | 0.262 | 0.653 | 4 |
+| lightgbm_anchored | 29.35 | 7.13 | 19.10 | 0.582 | 0.266 | 0.666 | 4 |
+| hist_gradient_boosting | 29.44 | 5.95 | 19.68 | 0.591 | 0.258 | 0.649 | 4 |
+| hist_gradient_boosting_anchored | 29.45 | 7.36 | 19.19 | 0.579 | 0.264 | 0.665 | 4 |
 | random_forest | 30.02 | 5.58 | 19.99 | 0.575 | 0.243 | 0.641 | 4 |
-| ridge | 30.26 | 6.08 | 21.23 | 0.557 | 0.239 | 0.633 | 4 |
-| ridge_anchored | 30.26 | 6.08 | 21.23 | 0.557 | 0.239 | 0.633 | 4 |
-| extra_trees_anchored | 30.31 | 6.66 | 19.84 | 0.559 | 0.240 | 0.649 | 4 |
-| elastic_net | 31.09 | 5.84 | 21.63 | 0.536 | 0.217 | 0.622 | 4 |
-| baseline:persistence | 39.73 | 7.66 | 26.72 | 0.241 | — | 0.573 | 4 |
-| baseline:climatology | 40.17 | 4.77 | 29.76 | 0.264 | — | 0.470 | 4 |
-| baseline:seasonal_naive_24h | 41.26 | 7.41 | 27.97 | 0.196 | — | 0.548 | 4 |
+| ridge | 30.25 | 6.08 | 21.22 | 0.557 | 0.239 | 0.633 | 4 |
+| ridge_anchored | 30.25 | 6.08 | 21.22 | 0.557 | 0.239 | 0.633 | 4 |
+| extra_trees_anchored | 30.30 | 6.66 | 19.83 | 0.559 | 0.240 | 0.650 | 4 |
+| elastic_net | 31.08 | 5.84 | 21.62 | 0.536 | 0.217 | 0.622 | 4 |
+| baseline:persistence | 39.71 | 7.66 | 26.70 | 0.241 | — | 0.574 | 4 |
+| baseline:climatology | 40.18 | 4.77 | 29.78 | 0.263 | — | 0.471 | 4 |
+| baseline:seasonal_naive_24h | 41.24 | 7.42 | 27.96 | 0.196 | — | 0.548 | 4 |
 
 ![Model comparison](figures/model_comparison.png)
 
@@ -228,7 +228,7 @@ an average of columns that already exist, with no refitting and no extra folds.
 They are scored through the identical metric path as everything else, with
 climatology refitted at each fold's cutoff, so they appear here on equal terms.
 
-`blend_top4` reaches 28.30 RMSE against
+`blend_top4` reaches 28.29 RMSE against
 `lightgbm` at 29.31 — it beats the best single model by 1.02 RMSE. A blend is
 promoted only when it wins outright; otherwise the best single model ships.
 
@@ -240,9 +240,9 @@ anchored variant was built and backtested alongside its level-target twin:
 
 | Model | Level RMSE | Anchored RMSE | Difference |
 |---|---|---|---|
-| `hist_gradient_boosting` | 29.45 | 29.45 | -0.01 |
-| `lightgbm` | 29.31 | 29.36 | -0.04 |
-| `ridge` | 30.26 | 30.26 | -0.00 |
+| `hist_gradient_boosting` | 29.44 | 29.45 | -0.00 |
+| `lightgbm` | 29.31 | 29.35 | -0.04 |
+| `ridge` | 30.25 | 30.25 | -0.00 |
 
 The result is a wash, and it points in different directions for different
 models. Every gap above is an order of magnitude smaller than the fold-to-fold
@@ -265,9 +265,9 @@ problem; the degradation from day 1 to day 3 is the honest picture.
 
 | Lead time | RMSE | MAE | R² | Correct EPA band | Skill vs persistence |
 |---|---|---|---|---|---|
-| Day 1 (1–24h) | 21.27 | 13.90 | 0.815 | 73.8% | +13.4% |
-| Day 2 (25–48h) | 30.35 | 20.04 | 0.631 | 64.1% | +27.9% |
-| Day 3 (49–72h) | 33.18 | 22.55 | 0.560 | 60.8% | +30.6% |
+| Day 1 (1–24h) | 21.26 | 13.90 | 0.815 | 73.8% | +13.4% |
+| Day 2 (25–48h) | 30.34 | 20.04 | 0.631 | 64.1% | +27.9% |
+| Day 3 (49–72h) | 33.16 | 22.54 | 0.560 | 60.9% | +30.6% |
 
 ![Accuracy by horizon](figures/accuracy_by_horizon.png)
 
@@ -280,10 +280,10 @@ Regression metrics do not describe what a user experiences. These do:
 
 | Metric | Value | Meaning |
 |---|---|---|
-| Exact EPA band | 66.2% | forecast lands in the right category |
+| Exact EPA band | 66.3% | forecast lands in the right category |
 | Within one band | 99.2% | at most one category out |
-| Exceedance recall | 82.4% | share of AQI ≥ 150 hours caught |
-| Exceedance precision | 88.3% | share of alerts that were warranted |
+| Exceedance recall | 82.5% | share of AQI ≥ 150 hours caught |
+| Exceedance precision | 88.4% | share of alerts that were warranted |
 | Base rate | 58.9% | how often AQI ≥ 150 actually occurs |
 
 Recall is the figure to watch for an alerting system: a missed smog episode costs
@@ -299,36 +299,36 @@ far more than a false alarm.
 
 | Group | Share of total \|SHAP\| |
 |---|---|
-| Pollutants now | 38.4% |
-| Forecast weather | 26.7% |
-| Time of day / season | 16.8% |
-| AQI history | 13.3% |
-| Weather now | 3.5% |
-| Lead time | 1.3% |
+| Pollutants now | 37.8% |
+| Forecast weather | 25.8% |
+| Time of day / season | 17.3% |
+| AQI history | 13.7% |
+| Weather now | 3.8% |
+| Lead time | 1.6% |
 | Other | 0.0% |
 
 **Top individual features**
 
 | Feature | Mean \|SHAP\| |
 |---|---|
-| pm2_5_rollmean_24h | 26.699 |
-| tgt_wind_speed_10m_rollmean_24h | 16.028 |
-| tgt_month_cos | 10.562 |
-| pm2_5_at_origin | 6.765 |
-| aqi_at_origin | 3.834 |
-| tgt_doy_cos | 3.761 |
-| tgt_relative_humidity_2m_rollmean_24h | 3.107 |
-| tgt_temperature_2m_rollmean_24h | 2.439 |
-| tgt_hour_sin | 2.107 |
-| tgt_precip_sum_24h | 1.659 |
-| aqi_rollmin_6h | 1.509 |
-| tgt_temperature_2m_rollmean_6h | 1.370 |
+| pm2_5_rollmean_24h | 24.876 |
+| tgt_wind_speed_10m_rollmean_24h | 14.878 |
+| tgt_month_cos | 10.741 |
+| pm2_5_at_origin | 5.561 |
+| aqi_at_origin | 3.989 |
+| tgt_doy_cos | 3.171 |
+| tgt_relative_humidity_2m_rollmean_24h | 2.655 |
+| tgt_hour_sin | 2.195 |
+| tgt_temperature_2m_rollmean_24h | 2.072 |
+| tgt_precip_sum_24h | 1.644 |
+| aqi_rollmin_6h | 1.399 |
+| horizon_h | 1.365 |
 
 This is the single most important result in the report, and it validates the
 central design decision.
 
-**Forecast weather is the largest driver at 27%, ahead of AQI
-history at 13%.** The model leans hardest on information about
+**Forecast weather is the largest driver at 26%, ahead of AQI
+history at 14%.** The model leans hardest on information about
 the *target* hour — what the wind, temperature and rain will be doing when the
 forecast lands — rather than on where AQI is right now.
 
@@ -336,7 +336,7 @@ That is precisely the information the recursive approach cannot use. A recursive
 forecaster has to guess the weather forward, and in practice freezes it at the
 last observed value; the direct formulation reads it straight from Open-Meteo's
 published forecast. SHAP says that channel carries a third of the model's signal,
-which is a concrete explanation for where the 27% skill over
+which is a concrete explanation for where the 26% skill over
 persistence comes from: persistence has, by construction, none of it.
 
 The corollary is the perfect-prog caveat in section 5. A model that depends this
